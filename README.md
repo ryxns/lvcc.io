@@ -1,2 +1,0 @@
-# lvcc.io
-CICADACHALLENGE — LV_PROTOCOL
