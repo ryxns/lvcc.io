@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strip time machine</title>
+<meta name="claude:search" content="An interactive 3D model of the Las Vegas Strip from 1931 to 2026. Sliders set the year, the date and the time of day, and resorts rise, light up and get imploded as time moves. Streets and buildings follow the real street map, and the main casinos are modelled in detail. Fly it yourself like a drone with keyboard, mouse, touch or gamepad, take the automatic tour, or jump to a landmark. Also: Las Vegas history map, city timelapse, flight simulator.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Yellowtail&display=swap">
+<style>
+:root{color-scheme:dark;--wine:#3a0c1b;--wine2:#571a2c;--ink:#ffeee9;--soft:#e2b3b1;--turq:#46dccb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wine);color:var(--ink);font:400 16px/1.4 Jost,Futura,"Century Gothic",sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:0;border-radius:6px;background:var(--wine2);cursor:pointer;font-weight:500;white-space:nowrap}
+button:hover{background:#6f2439}
+button[aria-pressed=true]{background:var(--turq);color:#06302c}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#view{position:relative;flex:1;min-height:0;overflow:hidden;background:#1a1420;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0;cursor:grab}
+#c:active{cursor:grabbing}
+#c:focus-visible{outline:0;box-shadow:inset 0 0 0 3px var(--turq)}
+h1{position:absolute;left:18px;top:10px;margin:0;font:400 clamp(30px,5vw,44px)/1.05 Yellowtail,cursive;text-shadow:0 2px 10px #0009;pointer-events:none}
+#hud{position:absolute;right:16px;top:14px;text-align:right;font-size:15px;font-weight:500;text-shadow:0 1px 5px #000c;pointer-events:none;font-variant-numeric:tabular-nums}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:var(--wine);font-size:18px;z-index:5}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tags button{position:absolute;left:0;top:0;min-height:0;padding:2px 6px;border-radius:4px;background:#1c0610b8;font-size:14px;line-height:1.35;pointer-events:auto;will-change:transform}
+#tags button::after{content:"";position:absolute;left:9px;top:100%;width:2px;height:16px;background:#fffb}
+#tags button:hover{background:var(--wine2)}
+#tags i{font-style:normal;color:var(--turq);margin-left:5px}
+#osm{position:absolute;right:10px;bottom:6px;font-size:12px;color:#fffd;text-shadow:0 1px 3px #000;text-decoration:none}#osm:hover{text-decoration:underline}.sheet a{color:var(--turq)}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#1c0610d9;padding:8px 14px;border-radius:6px;max-width:92%;text-align:center;font-size:15px;transition:opacity .3s;pointer-events:none;opacity:0}
+.stick{position:absolute;bottom:18px;width:112px;height:112px;border-radius:50%;background:#fff2;border:2px solid #fff6;touch-action:none;display:none}
+.stick b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fffc}
+.stick span{position:absolute;left:-10px;right:-10px;top:-24px;text-align:center;font-size:13px;text-shadow:0 1px 4px #000}
+#sl{left:18px}#sr{right:18px}
+body.touch .stick{display:block}
+.sheet{position:absolute;right:0;top:0;bottom:0;width:min(360px,100%);background:var(--wine);padding:14px 16px;overflow-y:auto;z-index:4;touch-action:pan-y}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.sheet h2{margin:0;font-size:22px;font-weight:600}
+#find{width:100%;min-height:44px;padding:0 12px;border:2px solid var(--wine2);border-radius:6px;background:#260611;margin-bottom:8px}
+#list button{display:block;width:100%;text-align:left;padding:8px 10px;margin-bottom:4px;white-space:normal;line-height:1.3}
+#list small{display:block;font-size:14px;color:var(--soft);font-weight:400}
+#list em{font-style:normal;float:right;color:var(--turq);font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px}dt{font-weight:600}dd{margin:0;color:var(--soft)}
+.sheet label{display:flex;align-items:center;gap:10px;min-height:44px}
+.sheet input[type=checkbox]{width:22px;height:22px;accent-color:var(--turq)}
+.sheet p{color:var(--soft);margin:8px 0}
+</style>
+<main id="view">
+  <canvas id="c" tabindex="0" aria-label="3D view of the Las Vegas Strip. Use W A S D to fly and drag to look."></canvas>
+  <div id="tags"></div>
+  <h1>Strip time machine</h1>
+  <div id="hud" aria-hidden="true"></div>
+  <div class="stick" id="sl"><span>Move</span><b></b></div>
+  <div class="stick" id="sr"><span>Turn, climb</span><b></b></div>
+  <div id="toast" role="status"></div>
+  <section class="sheet" id="places" hidden aria-label="Places">
+    <header><h2>Fly to a place</h2><button id="px">Close</button></header>
+    <input id="find" type="search" placeholder="Find a resort" aria-label="Find a resort">
+    <div id="list"></div>
+  </section>
+  <section class="sheet" id="help" hidden aria-label="Controls and settings">
+    <header><h2>Controls</h2><button id="hx">Close</button></header>
+    <dl>
+      <dt>W A S D</dt><dd>Fly forward, left, back, right (arrow keys also work)</dd>
+      <dt>E / Q</dt><dd>Climb / descend</dd>
+      <dt>Shift</dt><dd>Fly five times faster</dd>
+      <dt>Drag</dt><dd>Look around</dd>
+      <dt>Scroll</dt><dd>Change cruising speed</dd>
+      <dt>Touch</dt><dd>Left stick moves; right stick turns and climbs; drag to look</dd>
+      <dt>Gamepad</dt><dd>Left stick moves, right stick looks, triggers climb and descend</dd>
+    </dl>
+    <h2>Display</h2>
+    <label><input type="checkbox" id="ol" checked> Building names</label>
+    <label><input type="checkbox" id="of" checked> Old-film colour before the 1960s</label>
+    <label><input type="checkbox" id="os" checked> Shadows</label>
+    <label><input type="checkbox" id="oh"> Sharper picture (needs a fast graphics card)</label>
+    <p>Streets and today's buildings stand where the real ones do, from OpenStreetMap. The main resorts are modelled in detail by hand; other buildings are simpler, and opening and demolition dates are approximate. The sun follows its real path over Las Vegas for the date and time you pick.</p>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
+  </section>
+  <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  <div id="msg" role="status">Building the Strip…</div>
+</main>
+<style>
+#deck{flex:none;background:var(--wine);padding:10px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px 26px;align-items:center}
+#yr{font-size:clamp(44px,7vw,68px);line-height:.95;font-weight:700;font-variant-numeric:tabular-nums;grid-row:span 2}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center}
+.sl label{font-size:15px;font-weight:500}
+.sl output{font-size:15px;color:var(--turq);font-weight:600;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1}
+#ys{grid-column:2/-1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:none;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--turq) var(--f,50%),#7a3347 var(--f,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--turq) var(--f,50%),#7a3347 var(--f,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:0}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:0}
+#marks{position:relative;height:18px;font-size:13px;color:var(--soft);grid-column:1/-1;margin:-4px 12px 0}
+#marks span{position:absolute;transform:translateX(-50%)}
+#btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#btns .r{margin-left:auto}
+body.min #deck>.sl,body.min #btns button:not(#mn):not(#py):not(#tour){display:none}
+body.min #deck{grid-template-columns:auto 1fr}body.min #yr{grid-row:auto;font-size:36px}body.min #btns{grid-column:2;margin:0;justify-content:flex-end}
+@media(max-width:640px){#deck{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 18px}#yr{grid-row:auto;font-size:40px}#ys{grid-column:1/-1;order:0}#btns button{flex:1 1 auto;padding:0 10px}#btns .r{margin-left:0}#yr{grid-column:1/-1}#marks span:nth-child(even){display:none}.stick{width:96px;height:96px}#hud{font-size:14px;right:auto;left:20px;top:46px;text-align:left}}
+@media(max-height:560px){#yr{font-size:36px}#marks{display:none}#deck{padding-block:6px}}
+</style>
+<footer id="deck">
+  <div id="yr" aria-live="off">2026</div>
+  <div class="sl" id="ys"><label for="y">Year</label><output id="yo"></output><input id="y" type="range" min="1931" max="2026" step="1" value="2026"><div id="marks" aria-hidden="true"></div></div>
+  <div class="sl"><label for="d">Date</label><output id="do"></output><input id="d" type="range" min="1" max="365" step="1" value="357"></div>
+  <div class="sl"><label for="t">Time</label><output id="to"></output><input id="t" type="range" min="0" max="1439" step="1" value="1008"></div>
+  <div id="btns">
+    <button id="py" aria-pressed="false">Play the years</button>
+    <button id="pd" aria-pressed="false">Play the day</button>
+    <button id="tour" aria-pressed="false">Take the tour</button>
+    <button id="pl" class="r">Places</button>
+    <button id="hp">Controls</button>
+    <button id="mn" aria-pressed="false">Hide sliders</button>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="strip.js"></script>
+</body>
+</html>
