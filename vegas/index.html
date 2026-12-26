@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Strip time machine</title>
-<meta name="claude:search" content="An interactive 3D model of the Las Vegas Strip from 1931 to 2026. Sliders set the year, the date and the time of day, and resorts rise, light up and get imploded as time moves. Streets and buildings follow the real street map, and the main casinos are modelled in detail. Fly it yourself like a drone with keyboard, mouse, touch or gamepad, take the automatic tour, or jump to a landmark. Also: Las Vegas history map, city timelapse, flight simulator.">
+<meta name="claude:search" content="An interactive 3D model of the Las Vegas Strip from 1931 to 2026. Sliders set the year, the date and the time of day, and resorts rise, light up and get imploded as time moves. Streets and buildings follow the real street map, and the main casinos are modelled in detail. Fly it yourself like a drone with keyboard, mouse, touch or gamepad, take the automatic tour, run along the sidewalks as a third-person figure, ride the New York-New York roller coaster, or jump to a landmark. Also: Las Vegas history map, city timelapse, flight simulator.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Yellowtail&display=swap">
 <style>
@@ -41,7 +41,7 @@ h1{position:absolute;left:18px;top:10px;margin:0;font:400 clamp(30px,5vw,44px)/1
 .stick b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fffc}
 .stick span{position:absolute;left:-10px;right:-10px;top:-24px;text-align:center;font-size:13px;text-shadow:0 1px 4px #000}
 #sl{left:18px}#sr{right:18px}
-body.touch .stick{display:block}
+body.touch .stick{display:block}body[data-mode=ride] #sl{display:none}
 .sheet{position:absolute;right:0;top:0;bottom:0;width:min(360px,100%);background:var(--wine);padding:14px 16px;overflow-y:auto;z-index:4;touch-action:pan-y}
 .sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .sheet h2{margin:0;font-size:22px;font-weight:600}
@@ -78,6 +78,20 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px}dt{f
       <dt>Touch</dt><dd>Left stick moves; right stick turns and climbs; drag to look</dd>
       <dt>Gamepad</dt><dd>Left stick moves, right stick looks, triggers climb and descend</dd>
     </dl>
+    <h2>On foot</h2>
+    <dl>
+      <dt>W A S D</dt><dd>Run; drag to look around</dd>
+      <dt>Shift</dt><dd>Sprint, three times faster</dd>
+      <dt>Space</dt><dd>Jump</dd>
+      <dt>Scroll</dt><dd>Change running speed</dd>
+      <dt>Esc</dt><dd>Fly again</dd>
+    </dl>
+    <h2>On the coaster</h2>
+    <dl>
+      <dt>Drag</dt><dd>Look around from your seat</dd>
+      <dt>Scroll</dt><dd>Slow down or speed up the ride</dd>
+      <dt>Esc</dt><dd>Get off</dd>
+    </dl>
     <h2>Display</h2>
     <label><input type="checkbox" id="ol" checked> Building names</label>
     <label><input type="checkbox" id="of" checked> Old-film colour before the 1960s</label>
@@ -106,7 +120,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 #marks span{position:absolute;transform:translateX(-50%)}
 #btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 #btns .r{margin-left:auto}
-body.min #deck>.sl,body.min #btns button:not(#mn):not(#py):not(#tour){display:none}
+body.min #deck>.sl,body.min #btns button:not(#mn):not(#tour):not(#walk):not(#ride){display:none}
 body.min #deck{grid-template-columns:auto 1fr}body.min #yr{grid-row:auto;font-size:36px}body.min #btns{grid-column:2;margin:0;justify-content:flex-end}
 @media(max-width:640px){#deck{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 18px}#yr{grid-row:auto;font-size:40px}#ys{grid-column:1/-1;order:0}#btns button{flex:1 1 auto;padding:0 10px}#btns .r{margin-left:0}#yr{grid-column:1/-1}#marks span:nth-child(even){display:none}.stick{width:96px;height:96px}#hud{font-size:14px;right:auto;left:20px;top:46px;text-align:left}}
 @media(max-height:560px){#yr{font-size:36px}#marks{display:none}#deck{padding-block:6px}}
@@ -120,6 +134,8 @@ body.min #deck{grid-template-columns:auto 1fr}body.min #yr{grid-row:auto;font-si
     <button id="py" aria-pressed="false">Play the years</button>
     <button id="pd" aria-pressed="false">Play the day</button>
     <button id="tour" aria-pressed="false">Take the tour</button>
+    <button id="walk" aria-pressed="false">Walk the Strip</button>
+    <button id="ride" aria-pressed="false">Ride the coaster</button>
     <button id="pl" class="r">Places</button>
     <button id="hp">Controls</button>
     <button id="mn" aria-pressed="false">Hide sliders</button>
